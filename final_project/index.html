@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI & Plagiarism Detector</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="top-nav">
+        <div class="logo">
+            <h1>FIRST<span>GUARD</span></h1>
+        </div>
+        <nav>
+            <a href="#" class="active">Detector</a>
+            <a href="#" id="open-calibration">Upload Baseline</a>
+            <a href="#">Docs</a>
+        </nav>
+        <div class="auth-buttons">
+            <button class="btn-outline">Login ></button>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="hero">
+            <h2 style="font-size: 3.5rem; line-height: 1.15; margin-bottom: 1rem;">
+                Authenticate the <br/>
+                <span style="color: var(--primary-blue); font-style: italic; font-weight: 700;">Originality</span> of Your Content.
+            </h2>
+            <p style="font-size: 1.15rem; max-width: 650px; margin: 0 auto; opacity: 0.9; line-height: 1.6;">
+                Paste your content below to scan for AI-generated patterns and web plagiarism concurrently.
+            </p>
+        </section>
+
+        <section class="input-section">
+            <div class="editor-header">
+                <span id="tab-text" class="tab active">General Text</span>
+                <span id="tab-social" class="tab">Social Scan (X)</span>
+            </div>
+            
+            <div id="text-view">
+                <textarea id="text-input" placeholder="Start typing or paste your text here to begin the dual analysis..."></textarea>
+                <div class="editor-footer">
+                    <span id="word-count">0 words</span>
+                    <button id="analyze-btn" class="btn-primary">Analyze Text <span class="arrow">→</span></button>
+                </div>
+            </div>
+
+            <!-- New Social Scan View -->
+            <div id="social-view" style="display: none; padding: 2.5rem; text-align: center; min-height: 280px; flex-direction:column; justify-content:center;">
+                <div style="border: 1px solid var(--border-soft); border-radius: var(--radius-lg); padding: 2rem; background: rgba(0,0,0,0.2);">
+                    <h3 style="color: var(--text-dark); margin-bottom: 0.5rem; font-family: var(--font-sans);">Account Verification Scan</h3>
+                    <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.5rem;">Enter an X (Twitter) handle and a suspicious tweet payload to cross-reference against their public typing blueprint.</p>
+                    
+                    <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem;">
+                        <input type="text" id="social-handle" placeholder="@username" style="flex: 1; padding: 0.85rem; background: transparent; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); color: var(--text-dark); outline: none; font-size: 1rem;">
+                    </div>
+                    <textarea id="social-text" placeholder="Paste the suspicious post text here..." style="min-height: 120px; border: 1px solid var(--border-strong); border-radius: var(--radius-md); padding: 1rem; background: rgba(0,0,0,0.1); width: 100%; color: var(--text-dark); outline: none; font-size: 1rem; font-family: inherit; resize: none;"></textarea>
+                </div>
+                <div class="editor-footer" style="margin-top: 2rem; border-top: none; padding: 0;">
+                    <span id="social-status" style="color: var(--text-muted); font-size: 0.9rem;">Awaiting input...</span>
+                    <!-- Kept button natively unlocked to avoid paste-event suppression bugs -->
+                    <button id="analyze-social-btn" class="btn-primary">Scan Network <span class="arrow">→</span></button>
+                </div>
+            </div>
+        </section>
+
+        <section id="results-section" class="results-grid hidden">
+            <!-- AI Detection Result Card -->
+            <div class="card ai-card">
+                <div class="card-header">
+                    <h3>AI Generation Score</h3>
+                </div>
+                <div class="card-body">
+                    <div class="score-display">
+                        <div class="score-circle">
+                            <svg viewBox="0 0 36 36" class="circular-chart blue">
+                                <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                                <path class="circle" id="ai-circle" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                            </svg>
+                            <div class="score-text">
+                                <span id="ai-score-value">0</span>%
+                            </div>
+                        </div>
+                    </div>
+                    <div class="score-label">
+                        <strong id="ai-label">Processing...</strong>
+                        <p id="ai-description">Analyzing stylistic patterns and perplexity.</p>
+                        
+                        <!-- Behavioral Metrics Dashboard -->
+                        <div class="metrics" style="margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border-soft); text-align: left;">
+                            <div style="display:flex; justify-content:space-between; margin-bottom: 0.5rem;">
+                                <span style="color:var(--text-muted); font-size: 0.85rem; text-transform:uppercase;">Coherence/Logic:</span>
+                                <strong id="coherence-metric" style="color:var(--text-dark); font-size: 0.85rem;">--</strong>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; margin-bottom: 0.5rem;">
+                                <span style="color:var(--text-muted); font-size: 0.85rem; text-transform:uppercase;">Manual Keystrokes:</span>
+                                <strong id="keystroke-metric" style="color:var(--text-dark); font-size: 0.85rem;">0</strong>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; margin-bottom: 0.5rem;">
+                                <span style="color:var(--text-muted); font-size: 0.85rem; text-transform:uppercase;">Corrections (Bksp):</span>
+                                <strong id="backspace-metric" style="color:var(--text-dark); font-size: 0.85rem;">0</strong>
+                            </div>
+                            <div style="display:flex; justify-content:space-between;">
+                                <span style="color:var(--text-muted); font-size: 0.85rem; text-transform:uppercase;">Paste Events:</span>
+                                <strong id="paste-metric" style="color:var(--primary-blue); font-size: 0.85rem;">0 Detected</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Plagiarism Result Card -->
+            <div class="card plag-card">
+                <div class="card-header">
+                    <h3>Originality Report</h3>
+                    <span id="plag-badge" class="badge">0% Match</span>
+                </div>
+                <div class="card-body">
+                    <ul id="source-list" class="source-list">
+                        <!-- Sources injected via JS -->
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <footer style="margin-top: 3.5rem; padding-top: 2rem; border-top: 1px solid var(--border-soft); text-align: center;">
+            <p style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.6; max-width: 750px; margin: 0 auto;">
+                <strong style="color: var(--primary-blue);">⚠️ Note on False Positives:</strong> Highly formal or academic human writing may incorrectly trigger high AI probabilities due to mathematically perfect structuring. This tool provides an algorithmic heuristic to guide review, not absolute proof of AI generation.
+            </p>
+        </footer>
+    </main>
+
+    <!-- Calibration Modal -->
+    <div id="calibration-modal" class="modal-overlay">
+        <div class="modal-content">
+            <h3>Establish Your Baseline 🧬</h3>
+            <p>Paste a trusted, human-written sample of your work (50+ words). We will map your personal sentence variance to prevent false positives for your formal writing.</p>
+            <textarea id="baseline-input" placeholder="Paste an organic document here..."></textarea>
+            <div class="modal-actions">
+                <button id="close-modal" class="btn-outline">Cancel</button>
+                <button id="save-baseline" class="btn-primary">Save Blueprint</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
